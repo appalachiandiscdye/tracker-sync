@@ -86,6 +86,31 @@ public class SyncPostTest
 	}
 
 	@Test
+	public void unlocksGoInThePostAndChangeTheFingerprint()
+	{
+		SyncPost onlyUnlocks = new SyncPost("1", "A", null, null,
+			Arrays.asList(new SyncUnlock("emote", "Flex", true), new SyncUnlock("music", "Arrival", false)));
+		JsonObject json = gson.fromJson(client.toJson(onlyUnlocks), JsonObject.class);
+		assertFalse(json.has("timers"));
+		assertFalse(json.has("timerKinds"));
+		JsonArray unlocks = json.getAsJsonArray("unlocks");
+		assertEquals(2, unlocks.size());
+		JsonObject first = unlocks.get(0).getAsJsonObject();
+		assertEquals(3, first.entrySet().size());
+		assertEquals("emote", first.get("kind").getAsString());
+		assertEquals("Flex", first.get("name").getAsString());
+		assertTrue(first.get("unlocked").getAsBoolean());
+
+		SyncPost changed = new SyncPost("1", "A", null, null,
+			Arrays.asList(new SyncUnlock("emote", "Flex", true), new SyncUnlock("music", "Arrival", true)));
+		assertNotEquals(onlyUnlocks.fingerprint(), changed.fingerprint());
+
+		// A timers-only post has no unlocks field at all
+		SyncPost timersOnly = new SyncPost("1", "A", Collections.singletonList("farming"), Collections.singletonList(herb(0, SEEN)));
+		assertFalse(gson.fromJson(client.toJson(timersOnly), JsonObject.class).has("unlocks"));
+	}
+
+	@Test
 	public void itOnlyEverSendsToTheTracker()
 	{
 		assertTrue(SyncClient.ENDPOINT.isHttps());

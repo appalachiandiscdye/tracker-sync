@@ -33,4 +33,17 @@ public interface TrackerSyncConfig extends Config
 	{
 		return false;
 	}
+
+	@ConfigItem(
+		keyName = "sendUnlocks",
+		name = "Send emotes and music",
+		description = "Send which emotes and music tracks you have unlocked to your tracker page."
+			+ " They are read when you open the emote tab and the music tab. The tracker keeps only its owner's.",
+		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
+		position = 3
+	)
+	default boolean sendUnlocks()
+	{
+		return false;
+	}
 }
